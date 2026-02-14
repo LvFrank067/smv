@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Love ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+
+<style>
+/* ================= RESET ================= */
+*,::before,::after{box-sizing:border-box}
+
+/* ================= FONDO ================= */
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family:"Quicksand",sans-serif;
+  overflow:hidden;
+  background:#fce4ec;
+}
+
+.bg-gif-fijo{
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  background:url("fondo.jpg") center/cover no-repeat;
+  filter:brightness(.9);
+}
+
+/* ================= SOBRE ================= */
+.envelope{
+  --width:300px;
+  --height:175px;
+  width:var(--width);
+  height:var(--height);
+  position:relative;
+  perspective:1000px;
+  cursor:pointer;
+}
+
+@media(min-width:720px){
+  .envelope{--width:500px;--height:290px}
+}
+
+.envelope-inner{
+  width:100%;
+  height:100%;
+  transition:transform .8s ease-in-out;
+  transform-style:preserve-3d;
+}
+
+.envelope.open .envelope-inner{
+  transform:rotateY(180deg);
+}
+
+/* ===== GLASSMORPHISM ===== */
+.envelope-front,
+.envelope-back{
+  position:absolute;
+  inset:0;
+  backface-visibility:hidden;
+  border-radius:10px;
+  background:rgba(255,255,255,.3);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.35);
+  box-shadow:0 15px 35px rgba(0,0,0,.2);
+}
+
+.envelope-front{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+}
+
+.envelope-back{
+  transform:rotateY(180deg);
+
+  /* 💎 glass fuerte */
+  background:rgba(255,255,255,.25);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+
+  border:1px solid rgba(255,255,255,.45);
+  box-shadow:0 18px 45px rgba(0,0,0,.25);
+}
+
+
+/* ===== SELLO ===== */
+.envelope-front .stamp{
+  position:absolute;
+  top:10px;
+  right:10px;
+  width:60px;
+  height:70px;
+  border-radius:4px;
+  border:2px dashed #ad1457;
+}
+
+/* ===== SOLAPA ===== */
+.top-fold{
+  position:absolute;
+  inset:0;
+  clip-path:polygon(0 0,50% 55%,100% 0);
+  background:rgba(244,143,177,.45);
+  backdrop-filter:blur(10px);
+  transform-origin:top;
+  transition:transform .4s ease .4s;
+  z-index:10;
+}
+
+.envelope.open .top-fold{
+  transform:rotateX(180deg);
+  z-index:0;
+}
+
+/* ===== CARTA PREVIEW ===== */
+.letter-preview{
+  position:absolute;
+  bottom:10px;
+  left:50%;
+  width:90%;
+  height:80%;
+  transform:translateX(-50%);
+  background:rgba(255,255,255,.85);
+  backdrop-filter:blur(4px);
+  border-radius:8px;
+  padding:20px;
+  text-align:center;
+  transition:transform .4s ease .6s;
+}
+
+.envelope.open .letter-preview{
+  transform:translate(-50%,-40%);
+}
+
+/* ================= MODAL ================= */
+.modal-carta{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.45);
+  backdrop-filter:blur(8px);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  opacity:0;
+  pointer-events:none;
+  transition:.5s;
+  z-index:2000;
+}
+
+.modal-carta.active{
+  opacity:1;
+  pointer-events:auto;
+}
+
+.modal-carta-content{
+  background:transparent;
+  width:100%;
+  max-width:520px;
+  padding:10px;
+}
+
+.modal-carta-body{
+  background:rgba(255,255,255,.96);
+  border-radius:20px;
+  padding:26px 20px;
+  max-height:80vh;
+  overflow-y:auto;
+  box-shadow:inset 0 0 0 4px rgba(244,143,177,.9);
+}
+
+.modal-carta-close{
+  position:absolute;
+  top:20px;
+  right:20px;
+  width:35px;
+  height:35px;
+  border:none;
+  border-radius:50%;
+  background:#f48fb1;
+  color:#fff;
+  font-size:20px;
+  cursor:pointer;
+}
+
+/* ================= TEXTO ================= */
+.letra-flotante-badge{
+  background:#ad1457;
+  color:#fff;
+  padding:6px 22px;
+  border-radius:20px;
+  font-family:"Dancing Script",cursive;
+  font-size:1.5rem;
+  animation:float 2s infinite alternate;
+}
+
+@keyframes float{
+  from{transform:translateY(0)}
+  to{transform:translateY(-10px)}
+}
+
+.texto-carta{
+  font-size:1.2rem;
+  color:#6b1aa9;
+  text-align:center;
+  font-weight:600;
+}
+
+.texto-carta .resaltado{
+  color:#4a0b74;
+  font-weight:800;
+}
+
+/* ================= POLAROID ================= */
+.img-polaroid{
+  width:180px;
+  height:180px;
+  background:#fff;
+  padding:10px 10px 30px;
+  margin:20px auto;
+  box-shadow:0 10px 20px rgba(0,0,0,.15);
+  opacity:0;
+  transition:.5s;
+  cursor:zoom-in;
+}
+
+.img-polaroid.visible{
+  opacity:1;
+  transform:rotate(2deg) scale(1.1);
+}
+
+.img-polaroid img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+/* ================= IMAGEN FULL ================= */
+.modal-imagen-flotante{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.85);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:3000;
+}
+.modal-imagen-flotante img{
+  max-width:90%;
+  max-height:80%;
+  border:10px solid #fff;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg-gif-fijo"></div>
+
+<audio id="audioCarta" loop>
+<source src="Río Roma - Por Eso Te Amo (Letra).mp3">
+</audio>
+
+<div class="envelope" id="envelope">
+  <div class="envelope-inner">
+    <div class="envelope-front">
+      <img src="https://i.pinimg.com/1200x/5e/74/2d/5e742ddbda9fae201369444e5222a8ba.jpg" class="stamp">
+      <div style="color:white">
+        <p><b>Para:</b> Ti ❤️</p>
+        <p><b>De:</b> Alguien que te ama</p>
+      </div>
+    </div>
+
+    <div class="envelope-back">
+      <div class="top-fold"></div>
+      <div class="letter-preview">
+        <img src="https://img.freepik.com/vector-premium/pulgar-dedos-imprimir-marca-huella-dactilar-amor-corazon_53500-1839.jpg" width="50">
+        <p style="color:#ad1457;font-weight:bold">Ábreme...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-carta" id="modalCarta">
+  <div class="modal-carta-content">
+    <button class="modal-carta-close" id="closeModalCarta">&times;</button>
+    <div class="modal-carta-body">
+      <div style="text-align:center">
+        <div class="letra-flotante-badge">¡Te Amo!</div>
+
+        <div class="img-polaroid" id="imgPrincipal">
+          <img src="https://i.pinimg.com/originals/6c/bf/28/6cbf28264b871dac7f1eac409ea03bfd.gif">
+        </div>
+
+      <div class="texto-carta">
+  Mi amor ❤️<br><br>
+
+  No hay un solo día en el que no agradezca que hayas llegado a mi vida. 
+  Desde que estás conmigo, todo se siente más bonito, más tranquilo, más real. 
+  Tu sonrisa tiene el poder de calmar mis miedos y tu voz se volvió mi lugar seguro.<br><br>
+
+  Amarte es elegirte incluso en los días difíciles, es cuidarte cuando estás cansada,
+  es abrazarte fuerte cuando el mundo pesa y recordarte lo valiosa que eres.
+  Contigo aprendí que el amor no siempre hace ruido, a veces simplemente se siente… 
+  y contigo se siente sincero, profundo y verdadero.<br><br>
+
+  <span class="resaltado">
+    Gracias por ser tú, por quedarte, por amar tan bonito y por hacerme sentir en casa
+    cada vez que estoy contigo.
+  </span><br><br>
+
+  Prometo cuidarte, respetarte y amarte con todo lo que soy.
+  No prometo perfección, pero sí un amor leal, honesto y lleno de detalles.
+  Mi corazón te eligió… y lo seguirá haciendo todos los días 💖<br><br>
+
+  Con todo mi amor,<br>
+  <span class="resaltado">Para ti, hoy y siempre 💞</span>
+</div>
+
+
+        <img src="https://i.pinimg.com/originals/9b/1f/f0/9b1ff0a4ea9d3461331afceeea910029.gif" style="max-width:250px;border-radius:15px">
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("contextmenu",e=>e.preventDefault());
+
+const envelope=document.getElementById("envelope");
+const modal=document.getElementById("modalCarta");
+const closeBtn=document.getElementById("closeModalCarta");
+const audio=document.getElementById("audioCarta");
+const img=document.getElementById("imgPrincipal");
+
+envelope.onclick=()=>{
+  const open=!envelope.classList.contains("open");
+  envelope.classList.toggle("open");
+  if(open){
+    audio.currentTime=29;
+    audio.play().catch(()=>{});
+    setTimeout(()=>{
+      modal.classList.add("active");
+      setTimeout(()=>img.classList.add("visible"),400);
+    },1200);
+  }
+};
+
+function closeModal(){
+  modal.classList.remove("active");
+  img.classList.remove("visible");
+  setTimeout(()=>envelope.classList.remove("open"),300);
+}
+
+closeBtn.onclick=closeModal;
+modal.onclick=e=>{if(e.target===modal)closeModal()};
+
+img.onclick=e=>{
+  e.stopPropagation();
+  const d=document.createElement("div");
+  d.className="modal-imagen-flotante";
+  d.innerHTML=`<img src="${img.querySelector("img").src}">`;
+  d.onclick=()=>document.body.removeChild(d);
+  document.body.appendChild(d);
+};
+</script>
+
+</body>
+</html>
